@@ -21,7 +21,7 @@ interface LayoutProps {
 }
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { userProfile, logout } = useAuth();
+  const { userProfile, logout, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -65,6 +65,38 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
   // Hide layout for Landing, Login, Register, Forgot Password
   const noLayoutPaths = ['/', '/login', '/register', '/forgot-password'];
   const hideLayout = noLayoutPaths.includes(location.pathname);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-bg-dark text-slate-100 flex flex-col items-center justify-center p-6 relative font-sans select-none">
+        {/* Pulsing neon radial glow */}
+        <div className="absolute top-1/4 left-1/4 w-80 h-80 rounded-full bg-brand-purple/5 blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full bg-brand-blue/5 blur-[120px] pointer-events-none" />
+
+        <div className="flex flex-col items-center gap-6 relative z-10">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-purple to-brand-blue flex items-center justify-center shadow-lg shadow-brand-purple/20">
+            <Gamepad2 className="w-9 h-9 text-white animate-pulse" />
+          </div>
+          
+          <div className="text-center">
+            <h1 className="font-display font-extrabold text-2xl tracking-wide bg-gradient-to-r from-brand-purple to-brand-blue bg-clip-text text-transparent">
+              GamePrice AI
+            </h1>
+            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">Price Predictor Console</p>
+          </div>
+
+          <div className="w-12 h-12 relative my-2">
+            <div className="absolute inset-0 rounded-full border-4 border-brand-purple/10" />
+            <div className="absolute inset-0 rounded-full border-4 border-t-brand-purple border-r-brand-blue animate-spin" />
+          </div>
+
+          <p className="text-[10px] text-slate-500 font-bold tracking-widest uppercase animate-pulse">
+            Syncing Neural Link...
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (hideLayout) {
     return <>{children}</>;
