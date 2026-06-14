@@ -11,7 +11,8 @@ import {
   LogOut, 
   Save, 
   Edit2,
-  Gamepad2
+  Gamepad2,
+  RefreshCw
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -19,7 +20,7 @@ import { db } from '../firebase/config';
 import { collection, getDocs, writeBatch } from 'firebase/firestore';
 
 export const ProfilePage: React.FC = () => {
-  const { user, userProfile, updateName, logout } = useAuth();
+  const { user, userProfile, updateName, logout, switchGoogleAccount } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -283,6 +284,17 @@ export const ProfilePage: React.FC = () => {
               )}
             </div>
           </div>
+
+          {/* Switch Google Account button (only for Google users) */}
+          {userProfile?.loginProvider === 'google' && (
+            <button
+              onClick={switchGoogleAccount}
+              className="w-full py-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 hover:bg-blue-500/20 text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Switch Google Account
+            </button>
+          )}
 
           {/* Logout button */}
           <button

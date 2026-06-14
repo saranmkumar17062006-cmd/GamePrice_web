@@ -31,6 +31,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, name: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
+  switchGoogleAccount: () => Promise<void>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateName: (name: string) => Promise<void>;
@@ -211,6 +212,26 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const switchGoogleAccount = async () => {
+    setLoading(true);
+    try {
+      // Sign out first to clear cached Google session
+      if (isFirebaseConfigured && auth) {
+        await signOut(auth);
+      } else {
+        localStorage.removeItem('gameprice_user');
+      }
+      setUser(null);
+      setUserProfile(null);
+      // Re-trigger Google login with account chooser
+      await loginWithGoogle();
+    } catch (err: any) {
+      showToast(err.message || 'Failed to switch account', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const logout = async () => {
     setLoading(true);
     try {
@@ -274,6 +295,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       login,
       register,
       loginWithGoogle,
+      switchGoogleAccount,
       logout,
       resetPassword,
       updateName
