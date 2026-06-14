@@ -104,7 +104,7 @@ export class ApiService {
       const response = await fetch(`${BASE_URL}/`, { method: 'GET' });
       this.isConnected = response.ok;
       return response.ok;
-    } catch (err) {
+    } catch {
       this.isConnected = false;
       return false;
     }
@@ -134,8 +134,10 @@ export class ApiService {
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static async getGameDetails(id: string): Promise<any> {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return await this.request<any>(`/games/${id}/details`);
     } catch (error) {
       if (!this.isConnected) {
@@ -224,6 +226,7 @@ export class ApiService {
     ];
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private static getMockGameDetails(id: string): any {
     const list = this.getMockTrendingGames();
     const found = list.find(g => g.id === id);

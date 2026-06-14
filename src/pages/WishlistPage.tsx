@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Heart, 
@@ -31,7 +31,7 @@ export const WishlistPage: React.FC = () => {
   const [wishlist, setWishlist] = useState<WishlistItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchWishlist = async () => {
+  const fetchWishlist = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     try {
@@ -49,11 +49,11 @@ export const WishlistPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, showToast]);
 
   useEffect(() => {
     fetchWishlist();
-  }, [user]);
+  }, [fetchWishlist]);
 
   const handleRemove = async (gameId: string, title: string) => {
     if (!user) return;
@@ -63,7 +63,7 @@ export const WishlistPage: React.FC = () => {
       } else {
         const localKey = `gameprice_wishlist_${user.uid}`;
         const localWish = JSON.parse(localStorage.getItem(localKey) || '[]');
-        const updated = localWish.filter((item: any) => item.gameId !== gameId);
+        const updated = localWish.filter((item: { gameId: string }) => item.gameId !== gameId);
         localStorage.setItem(localKey, JSON.stringify(updated));
       }
       setWishlist(prev => prev.filter(item => item.gameId !== gameId));
@@ -84,7 +84,7 @@ export const WishlistPage: React.FC = () => {
       } else {
         const localKey = `gameprice_wishlist_${user.uid}`;
         const localWish = JSON.parse(localStorage.getItem(localKey) || '[]');
-        const updated = localWish.map((item: any) => 
+        const updated = localWish.map((item: { gameId: string; alertEnabled: boolean }) => 
           item.gameId === gameId ? { ...item, alertEnabled: newStatus } : item
         );
         localStorage.setItem(localKey, JSON.stringify(updated));

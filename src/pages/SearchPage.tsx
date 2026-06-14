@@ -9,6 +9,20 @@ import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase/config';
 import { doc, setDoc } from 'firebase/firestore';
 
+// Suggested keywords list for autocomplete trigger
+const popularKeywords = [
+  'Elden Ring',
+  'Cyberpunk 2077',
+  'Starfield',
+  'GTA V',
+  'Red Dead Redemption 2',
+  'The Witcher 3',
+  'Baldur\'s Gate 3',
+  'Helldivers 2',
+  'Ghost of Tsushima',
+  'Sekiro'
+];
+
 export const SearchPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -29,19 +43,19 @@ export const SearchPage: React.FC = () => {
 
   const suggestionRef = useRef<HTMLDivElement>(null);
 
-  // Suggested keywords list for autocomplete trigger
-  const popularKeywords = [
-    'Elden Ring',
-    'Cyberpunk 2077',
-    'Starfield',
-    'GTA V',
-    'Red Dead Redemption 2',
-    'The Witcher 3',
-    'Baldur\'s Gate 3',
-    'Helldivers 2',
-    'Ghost of Tsushima',
-    'Sekiro'
-  ];
+  const executeSearch = async (searchTerm: string) => {
+    if (!searchTerm.trim()) return;
+    setLoading(true);
+    setShowSuggestions(false);
+    try {
+      const list = await ApiService.searchGames(searchTerm);
+      setResults(list);
+    } catch (err) {
+      console.error('Failed to query database:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Close suggestions if clicking outside
   useEffect(() => {
@@ -76,20 +90,6 @@ export const SearchPage: React.FC = () => {
     }
   }, [queryVal]);
 
-  const executeSearch = async (searchTerm: string) => {
-    if (!searchTerm.trim()) return;
-    setLoading(true);
-    setShowSuggestions(false);
-    try {
-      const list = await ApiService.searchGames(searchTerm);
-      setResults(list);
-    } catch (err) {
-      console.error('Failed to query database:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (queryVal.trim()) {
@@ -111,6 +111,7 @@ export const SearchPage: React.FC = () => {
         gameId: game.id,
         gameName: game.title,
         platform: game.platforms[0] || 'PC',
+        // eslint-disable-next-line react-hooks/purity
         searchedAt: Date.now(),
         lowestPrice: game.price,
         cheapestPlatform: game.platforms[0] || 'Steam',
@@ -128,7 +129,7 @@ export const SearchPage: React.FC = () => {
         // Save locally
         const localKey = `gameprice_history_${user.uid}`;
         const localHist = JSON.parse(localStorage.getItem(localKey) || '[]');
-        const updated = [historyItem, ...localHist.filter((item: any) => item.gameId !== game.id)].slice(0, 20);
+        const updated = [historyItem, ...localHist.filter((item: { gameId: string }) => item.gameId !== game.id)].slice(0, 20);
         localStorage.setItem(localKey, JSON.stringify(updated));
       }
     }
